@@ -23,6 +23,11 @@ their input: every file in `codex/`. `session-start-clear` follows `/clear`,
 `session-start-resume` follows `codex resume`, and the `subagent-*` files
 come from a subagent the session spawned.
 
+**Goose, built from the hook context shape** in
+`crates/goose/src/hooks/mod.rs`: one fixture for each event Pinrail's Goose
+adapter reports, plus a subagent permission event carrying
+`parent_session_id`.
+
 **Claude Code's status file**, `tests/fixtures/status/claude-code-idle.json`:
 `~/.claude/sessions/<pid>.json` of Claude Code 2.1.323, captured seconds after
 an interrupt, with its paths rewritten.

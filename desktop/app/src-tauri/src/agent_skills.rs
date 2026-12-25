@@ -689,9 +689,9 @@ mod tests {
             claude.skips_checks.as_deref(),
             Some("--dangerously-skip-permissions")
         );
-        // Pinrail does not start Goose, so arguments do not apply to it
+        // Goose has no command-line switch for its checks
         let goose = all.iter().find(|a| a.id == "goose").unwrap();
-        assert!(!goose.starts);
+        assert!(goose.starts);
         assert_eq!(goose.skips_checks, None);
     }
 }

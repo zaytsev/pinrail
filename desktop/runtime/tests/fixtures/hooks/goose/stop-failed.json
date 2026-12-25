@@ -1,0 +1,7 @@
+{
+  "event": "Stop",
+  "session_id": "20261225_120000",
+  "reason": "failed",
+  "error": "bad request boom",
+  "working_dir": "/Users/you/code/app"
+}

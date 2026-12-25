@@ -5732,7 +5732,7 @@ fn a_hook_that_reports_nothing_posts_nothing() {
             hook_input("claude-code", "subagent-tool-done"),
         ),
         (["claude-code", "stop"], "not json".to_string()),
-        (["goose", "stop"], hook_input("claude-code", "stop")),
+        (["kiro", "stop"], hook_input("claude-code", "stop")),
     ] {
         let (code, printed, _) = hook(&args, &input, &url);
         assert_eq!((code, printed.as_str()), (0, ""));
@@ -5740,6 +5740,38 @@ fn a_hook_that_reports_nothing_posts_nothing() {
     assert!(server.requests().is_empty());
 }
 
+#[test]
+fn a_goose_hook_posts_its_native_permission_report() {
+    let posted = Arc::new(Mutex::new(Vec::new()));
+    let kept = posted.clone();
+    let server = MockServer::start(Box::new(move |_, _, body| {
+        kept.lock().unwrap().push(body.to_string());
+        (204, String::new())
+    }));
+    let (code, printed, _) = hook(
+        &["goose", "permission"],
+        &hook_input("goose", "permission"),
+        &[("PINRAIL_URL", server.url.as_str())],
+    );
+
+    assert_eq!((code, printed.as_str()), (0, ""));
+    let body: serde_json::Value = serde_json::from_str(&posted.lock().unwrap()[0]).unwrap();
+    assert_eq!(
+        (
+            body["event"].as_str(),
+            body["wait"].as_str(),
+            body["detail"]["tool"].as_str(),
+            body["detail"]["summary"].as_str()
+        ),
+        (
+            Some("needs_input"),
+            Some("permission"),
+            Some("shell"),
+            Some("npm test")
+        )
+    );
+    assert_eq!(body["origin"]["folder"], "/Users/you/code/app");
+}
 #[test]
 fn a_hook_never_starts_the_server_and_never_waits_long() {
     let dir = std::env::temp_dir().join(format!("pinrail-hook-{}", std::process::id()));
@@ -7569,6 +7601,21 @@ fn a_prompt_hook_prints_additional_context_when_the_core_returns_it() {
         })
     );
     assert_eq!(seen.lock().unwrap()[0]["accepts_context"], true);
+
+    let goose = hook(
+        &["goose", "prompt"],
+        &hook_input("goose", "prompt"),
+        &[("PINRAIL_URL", server.url.as_str())],
+    );
+    assert_eq!(goose.0, 0);
+    let parsed: serde_json::Value = serde_json::from_str(&goose.1).expect(&goose.1);
+    assert_eq!(
+        parsed,
+        serde_json::json!({
+            "additional_context": "Sent from the shared tab \"Shop\" (http://localhost:5173/; read only, light capture)."
+        })
+    );
+    assert_eq!(seen.lock().unwrap()[1]["accepts_context"], true);
 
     // 204 -> prints nothing
     *mode.lock().unwrap() = "empty";

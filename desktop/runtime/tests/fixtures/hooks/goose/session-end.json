@@ -1,0 +1,6 @@
+{
+  "event": "SessionEnd",
+  "session_id": "20261225_120000",
+  "reason": "exit",
+  "working_dir": "/Users/you/code/app"
+}

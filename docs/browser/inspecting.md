@@ -36,7 +36,7 @@ In **light capture**, the extension reads console messages and network requests 
 Pinrail keeps the last 2,000 console messages and 1,000 network requests for each shared tab in memory (up to ten tabs per session) and discards them when sharing stops or when Pinrail quits.
 
 :::note[Starting from the terminal vs. the side panel]
-A message sent from the side panel beside a shared tab always tells the agent which tab it refers to. Prompts typed in the agent's terminal do so automatically for agents whose prompt hook supports turn context: **Claude Code**, **Codex**, **Antigravity CLI** and **Pi**. With **Copilot CLI**, **Cursor**, **Grok CLI** and **OpenCode**, send your first message about the tab from the side panel — or let the agent list shared tabs with `pinrail browser tabs`.
+A message sent from the side panel beside a shared tab always tells the agent which tab it refers to. Prompts typed in the agent's terminal do so automatically for agents whose prompt hook supports turn context: **Claude Code**, **Codex**, **Goose**, **Antigravity CLI** and **Pi**. With **Copilot CLI**, **Cursor**, **Grok CLI** and **OpenCode**, send your first message about the tab from the side panel — or let the agent list shared tabs with `pinrail browser tabs`.
 :::
 
 ## What your agent can inspect

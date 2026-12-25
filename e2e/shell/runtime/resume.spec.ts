@@ -323,14 +323,14 @@ test("the Terminal view of a Codex session running in another terminal says how 
 });
 
 test("the Terminal view of a stopped session that cannot be resumed says so", async ({ page }) => {
-  const session = await stoppedSession(page, "goose");
+  const session = await stoppedSession(page, "kiro");
   await standIn(page, session, []);
-  await page.goto(`/#/sessions/goose/${session}?view=terminal`);
+  await page.goto(`/#/sessions/kiro/${session}?view=terminal`);
 
   const outside = page.getByTestId("outside-run");
-  await expect(outside.getByRole("heading", { name: "Goose ran in another terminal" })).toBeVisible();
+  await expect(outside.getByRole("heading", { name: "Kiro CLI ran in another terminal" })).toBeVisible();
   await expect(outside).toContainText(
-    "This session ran in a terminal outside Pinrail. Pinrail cannot resume Goose sessions.",
+    "This session ran in a terminal outside Pinrail. Pinrail cannot resume Kiro CLI sessions.",
   );
   await expect(outside.getByRole("button")).toHaveText(["Open terminal here"]);
 });

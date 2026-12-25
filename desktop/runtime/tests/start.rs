@@ -50,6 +50,27 @@ fn codex_starts_without_its_daemon_and_learns_its_session_later() {
 }
 
 #[test]
+fn goose_starts_with_the_session_id_pinrail_chose() {
+    let extra = args(&["--model", "gpt-5.4"]);
+    let plan = adapter("goose")
+        .unwrap()
+        .start(&request(Some("-fix the login"), &extra))
+        .unwrap();
+    assert_eq!(
+        plan.argv,
+        args(&["goose", "session", "--session-id", ID, "--model", "gpt-5.4"])
+    );
+    assert_eq!(plan.session.as_deref(), Some(ID));
+    assert_eq!(plan.type_task.as_deref(), Some("-fix the login"));
+    let bare = adapter("goose")
+        .unwrap()
+        .start(&request(None, &[]))
+        .unwrap();
+    assert_eq!(bare.argv, args(&["goose", "session", "--session-id", ID]));
+    assert_eq!(bare.type_task, None);
+}
+
+#[test]
 fn antigravity_starts_with_its_task_and_learns_its_conversation_later() {
     let agy = adapter("antigravity").unwrap();
     // a bare argument is ignored: the task goes with --prompt-interactive,
@@ -241,6 +262,10 @@ fn each_agent_resumes_a_session_by_its_id() {
         Some(args(&["codex", "--no-daemon", "resume", ID]))
     );
     assert_eq!(
+        adapter("goose").unwrap().resume(ID),
+        Some(args(&["goose", "session", "--resume", "--session-id", ID]))
+    );
+    assert_eq!(
         adapter("antigravity").unwrap().resume(ID),
         Some(args(&["agy", &format!("--conversation={ID}")]))
     );
@@ -285,6 +310,7 @@ fn a_session_id_that_could_be_read_as_a_flag_is_not_resumed() {
     ] {
         assert_eq!(adapter("claude-code").unwrap().resume(id), None, "{id:?}");
         assert_eq!(adapter("codex").unwrap().resume(id), None, "{id:?}");
+        assert_eq!(adapter("goose").unwrap().resume(id), None, "{id:?}");
         assert_eq!(adapter("antigravity").unwrap().resume(id), None, "{id:?}");
         assert_eq!(adapter("grok").unwrap().resume(id), None, "{id:?}");
         assert_eq!(adapter("copilot").unwrap().resume(id), None, "{id:?}");
@@ -302,7 +328,15 @@ fn only_claude_code_resumes_a_session_still_running_elsewhere() {
 
 #[test]
 fn each_agent_typed_into_takes_a_message_as_a_bracketed_paste_and_enter() {
-    for id in ["claude-code", "codex", "grok", "copilot", "pi", "opencode"] {
+    for id in [
+        "claude-code",
+        "codex",
+        "goose",
+        "grok",
+        "copilot",
+        "pi",
+        "opencode",
+    ] {
         let plan = adapter(id).unwrap().submit().unwrap();
         assert!(plan.bracketed, "{id}");
         assert_eq!((plan.settle_ms, plan.max_ms), (150, 1_000), "{id}");
@@ -358,6 +392,20 @@ fn a_flag_pinrail_sets_to_name_or_resume_the_session_is_not_given_again() {
         reserved_arg(opencode, &args(&["--session", "ses_x"])),
         Some("--session")
     );
+    let goose = adapter("goose").unwrap();
+    for given in [
+        &["--session-id", "x"][..],
+        &["--id", "x"],
+        &["--resume"],
+        &["-r"],
+        &["--fork"],
+        &["--name", "x"],
+        &["-n", "x"],
+        &["--path", "x"],
+    ] {
+        let given = args(given);
+        assert_eq!(reserved_arg(goose, &given), Some(given[0].as_str()));
+    }
 }
 
 #[test]
@@ -374,5 +422,17 @@ fn a_resume_takes_the_person_s_arguments_where_the_agent_reads_them() {
     assert_eq!(
         adapter("codex").unwrap().resume_with(ID, &extra).unwrap(),
         args(&["codex", "--no-daemon", "--model", "opus", "resume", ID])
+    );
+    assert_eq!(
+        adapter("goose").unwrap().resume_with(ID, &extra).unwrap(),
+        args(&[
+            "goose",
+            "session",
+            "--model",
+            "opus",
+            "--resume",
+            "--session-id",
+            ID
+        ])
     );
 }

@@ -1,0 +1,7 @@
+{
+  "event": "Notification",
+  "session_id": "20261225_120000",
+  "notification_type": "elicitation_dialog",
+  "message": "Which branch should I use?",
+  "working_dir": "/Users/you/code/app"
+}

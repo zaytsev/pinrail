@@ -1,0 +1,7 @@
+{
+  "event": "Stop",
+  "session_id": "20261225_120000",
+  "reason": "completed",
+  "last_assistant_message": "All tests pass.",
+  "working_dir": "/Users/you/code/app"
+}

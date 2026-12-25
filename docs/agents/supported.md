@@ -5,7 +5,7 @@ description: "What Pinrail does with each coding agent: its skill, its status re
 
 Pinrail works with any agent that can run the `pinrail` command. For the agents on this page it does more: it installs its skill, shows what the agent is doing, and starts, resumes and messages the agent. The tables show what each agent supports, and the sections under them say what Pinrail installs for each one.
 
-You connect an agent with **Connect** in [Settings › Agents](/docs/using/settings/#agents). For each of the eight agents in the tables, connecting installs two things together: Pinrail's skill, which tells the agent how to use the `pinrail` command, and what reports the agent's state, which is a set of hooks, an extension or a plugin, depending on the agent. **Update** brings both up to date after an update of Pinrail, and **Remove** takes both away.
+You connect an agent with **Connect** in [Settings › Agents](/docs/using/settings/#agents). For each of the nine agents in the tables, connecting installs two things together: Pinrail's skill, which tells the agent how to use the `pinrail` command, and what reports the agent's state, which is a set of hooks, an extension or a plugin, depending on the agent. **Update** brings both up to date after an update of Pinrail, and **Remove** takes both away.
 
 In the tables, **✓** means yes, **—** means no, and **◐** means partly, with a note under the table.
 
@@ -15,6 +15,7 @@ In the tables, **✓** means yes, **—** means no, and **◐** means partly, wi
 |---|:-:|:-:|:-:|:-:|
 | **Claude Code** | ✓ | ✓ | ✓ | ✓ |
 | **Codex** | ✓ | ✓ | — | ✓ |
+| **Goose** | ✓ | ✓ | ✓ | ✓ |
 | **OpenCode** | ✓ | ✓ | ✓ | ✓ |
 | **Copilot CLI** | ✓ | ✓ | ✓ | ✓ |
 | **Cursor** | ✓ | ◐ | — | ✓ |
@@ -33,6 +34,7 @@ In the tables, **✓** means yes, **—** means no, and **◐** means partly, wi
 |---|:-:|:-:|:-:|:-:|:-:|
 | **Claude Code** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Codex** | ◐ | ✓ | ✓ | — | — |
+| **Goose** | ✓ | ✓ | ✓ | — | — |
 | **OpenCode** | ✓ | ✓ | ✓ | — | ◐ |
 | **Copilot CLI** | ✓ | ✓ | ✓ | — | — |
 | **Cursor** | ✓ | ✓ | ✓ | — | — |
@@ -64,7 +66,6 @@ Pinrail installs its skill for these agents too. They can ask you questions, sub
 | **Amp** | `~/.config/amp/skills` | ✓ |
 | **Augment CLI** | `~/.augment/skills` | — |
 | **Cline** | `~/.cline/skills` | — |
-| **Goose** | `~/.config/goose/skills` | ✓ |
 | **Hermes Agent** | `~/.hermes/skills` | ✓ |
 | **Kiro CLI** | `~/.kiro/skills` | ✓ |
 
@@ -88,6 +89,15 @@ Each section lists what **Connect** installs for the agent. The paths are the ag
 - Codex reports no question that it asks in its terminal.
 - Pinrail starts Codex only once it is connected.
 - Tested with Codex 0.172.0.
+
+
+### Goose
+
+- **Skill:** `~/.config/goose/skills/pinrail`. Pinrail follows `$XDG_CONFIG_HOME` and `$GOOSE_PATH_ROOT` when they move Goose's configuration folder.
+- **Hooks:** in `~/.agents/plugins/pinrail/hooks/hooks.json`, or under `$GOOSE_PATH_ROOT/.agents/plugins` when `$GOOSE_PATH_ROOT` is set. Goose loads the plugin without asking you to trust it.
+- Pinrail starts Goose with the session ID it chooses, so it can start Goose before it is connected.
+- Goose reports working, permission, question and finished states through its hooks, including sessions running outside Pinrail.
+- Tested with Goose 1.65.0.
 
 ### OpenCode
 

@@ -6,8 +6,8 @@
 [Plugins](https://pinrail.dev/plugins/) · [Blog](https://pinrail.dev/blog/)
 
 Pinrail is a local desktop app for running coding agents in one place and
-reviewing what they make. Run Claude Code, Codex, Antigravity CLI, OpenCode,
-Copilot CLI, Cursor, Grok CLI and Pi in crash-proof Ghostty terminals,
+reviewing what they make. Run Claude Code, Codex, Goose, Antigravity CLI,
+OpenCode, Copilot CLI, Cursor, Grok CLI and Pi in crash-proof Ghostty terminals,
 collect their questions and structured reviews in one inbox, and track shared
 work items.
 
@@ -36,7 +36,7 @@ add the companion extension from the
 [Chrome Web Store](https://chromewebstore.google.com/detail/pinrail/njhbicmfpplaomkcjfhilpoalfbcgkjp).
 
 Pinrail also works with any agent that can run a shell command (including
-skill installs for Amp, Augment CLI, Cline, Goose, Hermes Agent and Kiro CLI).
+skill installs for Amp, Augment CLI, Cline, Hermes Agent and Kiro CLI).
 
 ## Work with your agents inside Chrome
 

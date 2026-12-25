@@ -238,8 +238,92 @@ fn an_unknown_source_or_event_reports_nothing() {
     assert_eq!(event(c, "compact", "stop"), None);
     assert_eq!(event("codex", "compact", "stop"), None);
     // agents that are data only have no adapter, and report nothing
-    assert!(adapter("goose").is_none());
+    assert!(adapter("kiro").is_none());
     assert!(adapter("nobody").is_none());
+}
+
+const GOOSE_SESSION: &str = "20261225_120000";
+
+#[test]
+fn goose_reports_each_event_of_its_session() {
+    let g = "goose";
+    let start = parse(g, "session-start", "session-start").unwrap();
+    assert_eq!(start.session, GOOSE_SESSION);
+    assert_eq!(
+        start.event,
+        HookEvent::Started {
+            source: StartSource::Startup
+        }
+    );
+    assert_eq!(start.detail.cwd.as_deref(), Some("/Users/you/code/app"));
+    assert_eq!(
+        event(g, "session-start", "session-start-resume"),
+        Some(HookEvent::Started {
+            source: StartSource::Resume
+        })
+    );
+
+    let prompt = parse(g, "prompt", "prompt").unwrap();
+    assert_eq!(prompt.event, HookEvent::Prompt);
+    assert_eq!(
+        prompt.detail.prompt.as_deref(),
+        Some("Run the tests and tell me what fails.")
+    );
+    assert_eq!(event(g, "tool", "tool"), Some(HookEvent::Working));
+
+    let permission = parse(g, "permission", "permission").unwrap();
+    assert_eq!(
+        permission.event,
+        HookEvent::NeedsInput {
+            kind: WaitKind::Permission
+        }
+    );
+    assert_eq!(permission.detail.tool.as_deref(), Some("shell"));
+    assert_eq!(permission.detail.summary.as_deref(), Some("npm test"));
+    assert_eq!(event(g, "permission", "subagent-tool"), None);
+
+    let question = parse(g, "notification", "notification").unwrap();
+    assert_eq!(
+        question.event,
+        HookEvent::NeedsInput {
+            kind: WaitKind::Question
+        }
+    );
+    assert_eq!(
+        question.detail.summary.as_deref(),
+        Some("Which branch should I use?")
+    );
+    let done = parse(g, "stop", "stop").unwrap();
+    assert_eq!(done.event, HookEvent::TurnEnded { end: TurnEnd::Done });
+    assert_eq!(done.detail.reply.as_deref(), Some("All tests pass."));
+    let failed = parse(g, "stop", "stop-failed").unwrap();
+    assert_eq!(
+        failed.event,
+        HookEvent::TurnEnded {
+            end: TurnEnd::Failed
+        }
+    );
+    assert_eq!(failed.detail.error.as_deref(), Some("bad request boom"));
+    assert_eq!(
+        event(g, "stop", "stop-interrupted"),
+        Some(HookEvent::TurnEnded {
+            end: TurnEnd::Interrupted
+        })
+    );
+
+    let end = parse(g, "session-end", "session-end").unwrap();
+    assert_eq!(end.event, HookEvent::Ended);
+    assert_eq!(end.detail.reason.as_deref(), Some("exit"));
+}
+
+#[test]
+fn goose_prompts_accept_portable_context() {
+    let context = adapter("goose")
+        .unwrap()
+        .prompt_context("remember this")
+        .unwrap();
+    let context: Value = serde_json::from_str(&context).unwrap();
+    assert_eq!(context["additional_context"], "remember this");
 }
 
 #[test]

@@ -52,6 +52,7 @@ const AGENTS = {
   grok: { name: "Grok", trust: /trust this folder|Do you trust/i },
   pi: { name: "Pi", trust: /Do you trust/i },
   copilot: { name: "Copilot", trust: /trust the files|Do you trust/i },
+  goose: { name: "Goose", trust: /Do you trust|trust this folder/i },
 };
 /** What an agent shows when it cannot answer: not signed in, or out of the
  *  usage its plan allows. */

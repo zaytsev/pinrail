@@ -1,0 +1,6 @@
+{
+  "event": "Stop",
+  "session_id": "20261225_120000",
+  "reason": "interrupted",
+  "working_dir": "/Users/you/code/app"
+}

@@ -1,0 +1,6 @@
+{
+  "event": "UserPromptSubmit",
+  "session_id": "20261225_120000",
+  "message": "Run the tests and tell me what fails.",
+  "working_dir": "/Users/you/code/app"
+}

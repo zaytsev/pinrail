@@ -840,6 +840,70 @@ fn codex_s_rule_for_the_pinrail_command_goes_in_its_rules_folder() {
     assert_eq!(moved[0].path, Path::new("/work/codex/rules/pinrail.rules"));
 }
 
+fn goose_plan() -> Integration {
+    adapter("goose")
+        .unwrap()
+        .integration(Path::new("/Users/you"), &|_| None)
+        .unwrap()
+}
+
+#[test]
+fn goose_s_hooks_go_in_its_plugin_directory() {
+    let plan = goose_plan();
+    assert_eq!(
+        plan.file,
+        Path::new("/Users/you/.agents/plugins/pinrail/hooks/hooks.json")
+    );
+    let root = tempfile::tempdir().unwrap();
+    let root_value = root.path().display().to_string();
+    let moved = adapter("goose")
+        .unwrap()
+        .integration(Path::new("/Users/you"), &|key| {
+            (key == "GOOSE_PATH_ROOT").then(|| root_value.clone())
+        })
+        .unwrap();
+    assert_eq!(
+        moved.file,
+        root.path().join(".agents/plugins/pinrail/hooks/hooks.json")
+    );
+
+    let mut hooks = json!({});
+    install(&mut hooks, &plan);
+    assert_eq!(state(Some(&hooks), &plan), HookState::Current);
+    let handler = |event: &str| hooks["hooks"][event][0]["hooks"][0].clone();
+    for event in [
+        "PostToolUse",
+        "PostToolUseFailure",
+        "PermissionRequest",
+        "Notification",
+    ] {
+        assert_eq!(handler(event)["async"], true, "{event}");
+    }
+    for event in ["SessionStart", "UserPromptSubmit", "Stop", "SessionEnd"] {
+        assert_eq!(handler(event).get("async"), None, "{event}");
+    }
+    remove(&mut hooks, &plan);
+    assert_eq!(hooks, json!({}));
+}
+
+#[test]
+fn every_goose_hook_installed_is_one_pinrail_hook_reads() {
+    let known = [
+        "session-start",
+        "prompt",
+        "tool",
+        "permission",
+        "notification",
+        "stop",
+        "session-end",
+    ];
+    for entry in goose_plan().entries {
+        let hook = entry.command.rsplit(' ').next().unwrap();
+        assert!(known.contains(&hook), "{}", entry.command);
+        assert!(entry.command.contains(" hook goose "));
+    }
+}
+
 #[test]
 fn a_prompt_hook_prints_the_note_as_each_agent_takes_context() {
     let note = "Sent from the shared tab \"Shop\".";
@@ -851,6 +915,7 @@ fn a_prompt_hook_prints_the_note_as_each_agent_takes_context() {
     });
     assert_eq!(json("claude-code"), hook_output);
     assert_eq!(json("codex"), hook_output);
+    assert_eq!(json("goose"), json!({ "additional_context": note }));
     assert_eq!(
         json("antigravity"),
         json!({ "injectSteps": [{ "systemMessage": { "systemMessage": note, "metadata": {} } }] })

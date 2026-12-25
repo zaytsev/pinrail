@@ -1,0 +1,7 @@
+{
+  "event": "PostToolUse",
+  "session_id": "20261225_120000",
+  "tool_name": "shell",
+  "tool_input": { "command": "npm test" },
+  "working_dir": "/Users/you/code/app"
+}

@@ -1,12 +1,11 @@
 //! What Pinrail does with an agent beyond the facts of its registry entry.
 //! Each agent with behaviour of its own has an adapter in `agents/`; the
 //! others are data only, and have none.
-
 use std::path::Path;
 
 use serde_json::Value;
 
-use crate::agents::{Antigravity, ClaudeCode, Codex, Copilot, Cursor, Grok, OpenCode, Pi};
+use crate::agents::{Antigravity, ClaudeCode, Codex, Copilot, Cursor, Goose, Grok, OpenCode, Pi};
 use crate::connection::{Shell, SkillFiles, SkillState};
 use crate::hooks::HookReport;
 use crate::integration::HookState;
@@ -677,6 +676,7 @@ pub fn adapter(name: &str) -> Option<&'static dyn Agent> {
     let agent: &'static dyn Agent = match crate::registry::find(name)?.id {
         "claude-code" => &ClaudeCode,
         "codex" => &Codex,
+        "goose" => &Goose,
         "antigravity" => &Antigravity,
         "grok" => &Grok,
         "copilot" => &Copilot,
@@ -817,7 +817,9 @@ mod tests {
             };
             let agent = adapter(spec.id).unwrap();
             started += 1;
-            assert!(plan.argv.iter().any(|a| a.contains('\n')), "{}", spec.id);
+            if plan.type_task.is_none() {
+                assert!(plan.argv.iter().any(|a| a.contains('\n')), "{}", spec.id);
+            }
             let plan = start_plan_on(agent, &request, true).unwrap();
             assert!(
                 !plan.argv.iter().any(|a| a.contains('\n')),
@@ -835,7 +837,6 @@ mod tests {
     /// The agents without an adapter, which take the skill alone: their
     /// configuration folders and where the skill goes.
     const PLAIN_AGENTS: &[(&str, &str, &str)] = &[
-        ("goose", ".config/goose", ".config/goose/skills"),
         ("amp", ".config/amp", ".config/amp/skills"),
         ("kiro", ".kiro", ".kiro/skills"),
         ("augment", ".augment", ".augment/skills"),
